@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="75 Hard"/>
+<meta name="theme-color" content="#FAF8F5"/>
+<title>75 Hard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const ctx=c.getContext('2d'),rx=110;
+  ctx.beginPath();ctx.moveTo(rx,0);ctx.lineTo(512-rx,0);ctx.quadraticCurveTo(512,0,512,rx);
+  ctx.lineTo(512,512-rx);ctx.quadraticCurveTo(512,512,512-rx,512);
+  ctx.lineTo(rx,512);ctx.quadraticCurveTo(0,512,0,512-rx);
+  ctx.lineTo(0,rx);ctx.quadraticCurveTo(0,0,rx,0);ctx.closePath();ctx.clip();
+  ctx.fillStyle='#FAF8F5';ctx.fillRect(0,0,512,512);
+  ctx.beginPath();ctx.arc(256,256,190,0,Math.PI*2);ctx.strokeStyle='#8B9B7A';ctx.lineWidth=20;ctx.stroke();
+  ctx.beginPath();ctx.arc(256,256,130,0,Math.PI*2);ctx.strokeStyle='#C4B5A5';ctx.lineWidth=8;ctx.stroke();
+  ctx.font='bold 140px Georgia,serif';ctx.fillStyle='#3D2F2F';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('75',256,265);
+  const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.appendChild(l);
+  const f=document.createElement('link');f.rel='icon';f.href=c.toDataURL();document.head.appendChild(f);
+});
+</script>
+<style>
+:root{
+  --acc:#8B9B7A;--acc-light:#C5D0B8;--acc-dark:#5C6E4A;
+  --white:#FAF8F5;--surface:#F3F0EB;--border:#E8E2DA;
+  --taupe:#C4B5A5;--blush:#E8D4CC;
+  --text:#3D2F2F;--muted:#9A8B80;--light:#C4B5A5;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--white);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;background:var(--white);overflow:hidden}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;padding-bottom:calc(80px + var(--safe-bottom))}
+.screen.active{display:block}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(250,248,245,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:0.5px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 0 10px;cursor:pointer;gap:4px}
+.nav-icon svg{width:20px;height:20px;stroke:var(--taupe);stroke-width:1.5;fill:none;transition:stroke .2s}
+.nav-label{font-size:10px;color:var(--taupe);letter-spacing:.06em;font-weight:400;transition:color .2s}
+.nav-item.active .nav-icon svg{stroke:var(--acc-dark)}
+.nav-item.active .nav-label{color:var(--acc-dark);font-weight:500}
+
+/* PAGE HEADER */
+.page-header{padding:calc(var(--safe-top) + 28px) 24px 0;display:flex;align-items:flex-end;justify-content:space-between}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--text);letter-spacing:-.02em;line-height:1}
+.page-sub{font-size:13px;color:var(--muted);font-weight:300;margin-top:3px}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.5;fill:none}
+
+/* HERO */
+.hero{margin:16px 24px 0;border-radius:20px;overflow:hidden;position:relative;height:220px;background:var(--surface);cursor:pointer}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(170deg,transparent 30%,rgba(61,47,47,.6) 70%,rgba(45,32,16,.9) 100%);display:none}
+.hero-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.hero-empty-icon{width:40px;height:40px;border-radius:50%;border:1.5px dashed var(--taupe);display:flex;align-items:center;justify-content:center}
+.hero-empty-icon svg{width:18px;height:18px;stroke:var(--taupe);stroke-width:1.5;fill:none}
+.hero-empty-text{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--muted)}
+.hero-badge{position:absolute;top:14px;left:14px;background:rgba(250,248,245,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:500;color:var(--acc-dark);letter-spacing:.07em;text-transform:uppercase}
+.hero-upload{position:absolute;top:12px;right:12px;background:rgba(250,248,245,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:none;border-radius:99px;padding:6px 14px;font-size:11px;font-weight:500;color:var(--acc-dark);cursor:pointer;letter-spacing:.05em}
+.hero-bottom{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;display:none}
+.hero-date{font-size:10px;color:rgba(250,248,245,.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.hero-quote{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:#fff;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+
+/* THUMB STRIP */
+.thumb-strip{display:flex;gap:8px;padding:10px 24px 0;overflow-x:auto;scrollbar-width:none}
+.thumb-strip::-webkit-scrollbar{display:none}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;border:2px solid transparent;cursor:pointer;opacity:.6;transition:all .2s}
+.thumb.active{border-color:var(--acc);opacity:1}
+.thumb-add{width:44px;height:44px;border-radius:10px;background:var(--surface);border:1px dashed var(--taupe);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--taupe);font-size:20px;font-weight:300}
+
+/* PROGRESS STRIP */
+.progress-strip{margin:16px 24px 0;background:var(--surface);border-radius:16px;padding:16px 18px}
+.progress-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.progress-day{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--text)}
+.progress-of{font-size:12px;color:var(--muted);font-weight:300}
+.progress-track{background:var(--border);border-radius:99px;height:4px;overflow:hidden}
+.progress-bar{height:4px;background:linear-gradient(90deg,var(--acc),var(--acc-dark));border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.progress-stats{display:flex;justify-content:space-between;margin-top:10px}
+.pstat{text-align:center}
+.pstat-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--text)}
+.pstat-lbl{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+/* SECTION */
+.section{padding:18px 24px 0}
+.section-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-label{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:400}
+.add-circle{width:28px;height:28px;border-radius:50%;background:var(--acc);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;line-height:1;font-weight:300;flex-shrink:0}
+
+/* TASKS */
+.task-item{background:var(--white);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:all .2s;-webkit-user-select:none}
+.task-item:active{transform:scale(.98)}
+.task-item.done{background:var(--surface);border-color:var(--acc-light)}
+.task-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.task-item.done .task-check{background:var(--acc);border-color:var(--acc)}
+.task-check svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none;opacity:0}
+.task-item.done .task-check svg{opacity:1}
+.task-info{flex:1}
+.task-name{font-size:15px;font-weight:400;color:var(--text)}
+.task-item.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-desc{font-size:12px;color:var(--muted);margin-top:2px;font-weight:300}
+.task-del{font-size:18px;color:var(--border);cursor:pointer;padding:2px 6px;transition:color .2s}
+.task-del:active{color:#C4A0A0}
+
+/* ADD ROW */
+.add-row{display:flex;gap:8px;margin-top:4px}
+.add-input{flex:1;background:var(--surface);border:none;border-radius:14px;padding:0 16px;font-size:14px;color:var(--text);height:44px;font-family:'DM Sans',sans-serif;font-weight:300;outline:none}
+.add-input::placeholder{color:var(--light)}
+.add-input:focus{background:#EDE9E3}
+.add-btn{background:var(--acc);color:#fff;border:none;border-radius:14px;width:44px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;height:44px;font-weight:300}
+
+/* FOOD */
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.food-card{background:var(--surface);border-radius:16px;padding:16px}
+.food-card.wide{grid-column:1/-1}
+.food-lbl{font-size:11px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;font-weight:400}
+.food-ta{width:100%;background:var(--white);border:none;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);resize:none;min-height:68px;font-family:'DM Sans',sans-serif;font-weight:300;outline:none;line-height:1.6}
+.food-ta::placeholder{color:var(--light);font-style:italic}
+
+/* HISTORY */
+.history-item{background:var(--white);border:0.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hist-badge{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;flex-shrink:0}
+.hist-info{flex:1}
+.hist-date{font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:300}
+.hist-tasks{font-size:14px;font-weight:400;color:var(--text)}
+.hist-bar{background:var(--border);border-radius:99px;height:3px;margin-top:6px;overflow:hidden}
+.hist-fill{height:3px;border-radius:99px}
+.hist-photo{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0}
+
+.empty-state{text-align:center;padding:48px 24px}
+.empty-icon{width:48px;height:48px;border-radius:50%;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.empty-icon svg{width:20px;height:20px;stroke:var(--taupe);stroke-width:1.5;fill:none}
+.empty-text{font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--acc-dark)}
+.empty-sub{font-size:13px;color:var(--muted);margin-top:6px;font-weight:300}
+
+/* SAVE BTN */
+.save-btn{display:block;width:calc(100% - 48px);margin:18px 24px 8px;background:var(--acc-dark);color:#fff;border:none;border-radius:16px;padding:15px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:400;cursor:pointer;letter-spacing:.03em;transition:all .2s}
+.save-btn:active{transform:scale(.98);background:var(--acc)}
+
+/* QUOTES */
+.quote-card{margin:16px 24px 0;background:var(--surface);border-radius:16px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quote-text{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;font-weight:300;color:var(--muted);line-height:1.5;flex:1}
+.quote-refresh{background:transparent;border:none;cursor:pointer;color:var(--taupe);font-size:18px;flex-shrink:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(90px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--white);border-radius:99px;padding:10px 22px;font-size:13px;font-weight:300;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap;z-index:300}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="screen-home">
+  <div class="page-header">
+    <div>
+      <div style="font-size:13px;color:var(--muted);font-weight:300;margin-bottom:2px" id="homeDateSub"></div>
+      <div class="page-title">75 Hard</div>
+    </div>
+    <div style="padding-bottom:6px">
+      <button class="icon-btn" onclick="triggerUpload()">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero" id="hero" onclick="heroTap()">
+    <img class="hero-bg" id="heroBg"/>
+    <div class="hero-grad" id="heroGrad"></div>
+    <div class="hero-empty" id="heroEmpty">
+      <div class="hero-empty-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <div class="hero-empty-text">Add your daily photo</div>
+    </div>
+    <div class="hero-badge">Day <span id="heroDayNum">1</span></div>
+    <button class="hero-upload" onclick="event.stopPropagation();triggerUpload()">Upload</button>
+    <div class="hero-bottom" id="heroBottom">
+      <div class="hero-date" id="heroDate"></div>
+      <div class="hero-quote" id="heroQuote"></div>
+    </div>
+  </div>
+
+  <div class="thumb-strip" id="thumbStrip">
+    <div class="thumb-add" onclick="triggerUpload()">+</div>
+  </div>
+
+  <div class="progress-strip">
+    <div class="progress-row">
+      <div>
+        <div class="progress-day">Day <span id="progDay">1</span></div>
+        <div class="progress-of">of 75 days</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--acc-dark)" id="progPct">1%</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">complete</div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progBar" style="width:1.3%"></div></div>
+    <div class="progress-stats">
+      <div class="pstat"><div class="pstat-val" id="ps-done">0</div><div class="pstat-lbl">Done today</div></div>
+      <div class="pstat"><div class="pstat-val" id="ps-streak">0</div><div class="pstat-lbl">Streak</div></div>
+      <div class="pstat"><div class="pstat-val" id="ps-left">74</div><div class="pstat-lbl">Days left</div></div>
+    </div>
+  </div>
+
+  <div class="quote-card">
+    <div class="quote-text" id="quoteText">"Discipline is choosing between what you want now and what you want most."</div>
+    <button class="quote-refresh" onclick="nextQuote()">↻</button>
+  </div>
+
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══ TASKS ══ -->
+<div class="screen" id="screen-tasks">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Tasks</div>
+      <div class="page-sub" id="tasksSub">Day 1 · 0 of 6 completed</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="task-list" id="taskList"></div>
+    <div class="add-row">
+      <input class="add-input" id="newTaskInput" type="text" placeholder="Add your own task..."/>
+      <button class="add-btn" onclick="addTask()">+</button>
+    </div>
+  </div>
+  <button class="save-btn" onclick="saveDay()">Save day</button>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ══ FOOD ══ -->
+<div class="screen" id="screen-food">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Food</div>
+      <div class="page-sub">Track what you eat today</div>
+    </div>
+  </div>
+  <div class="section" style="margin-bottom:8px">
+    <div class="food-grid">
+      <div class="food-card"><div class="food-lbl">Breakfast</div><textarea class="food-ta" id="f-breakfast" placeholder="e.g. oatmeal with berries"></textarea></div>
+      <div class="food-card"><div class="food-lbl">Lunch</div><textarea class="food-ta" id="f-lunch" placeholder="e.g. chicken salad"></textarea></div>
+      <div class="food-card"><div class="food-lbl">Dinner</div><textarea class="food-ta" id="f-dinner" placeholder="e.g. salmon & veggies"></textarea></div>
+      <div class="food-card"><div class="food-lbl">Snacks</div><textarea class="food-ta" id="f-snacks" placeholder="e.g. nuts, fruit"></textarea></div>
+      <div class="food-card wide"><div class="food-lbl">Notes</div><textarea class="food-ta" id="f-notes" placeholder="How did you feel? Calories, macros..." style="min-height:72px"></textarea></div>
+    </div>
+  </div>
+  <button class="save-btn" onclick="saveFood()">Save food log</button>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ══ PROGRESS ══ -->
+<div class="screen" id="screen-progress">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Progress</div>
+      <div class="page-sub" id="progSub">Your 75-day journey</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="history-list" id="historyList"></div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-item active" onclick="showScreen('home',this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="nav-label">Home</div>
+  </div>
+  <div class="nav-item" onclick="showScreen('tasks',this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+    <div class="nav-label">Tasks</div>
+  </div>
+  <div class="nav-item" onclick="showScreen('food',this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+    <div class="nav-label">Food</div>
+  </div>
+  <div class="nav-item" onclick="showScreen('progress',this)">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg></div>
+    <div class="nav-label">Progress</div>
+  </div>
+</nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" accept="image/*" id="fileInput" onchange="handleUpload(this)"/>
+
+<script>
+const QUOTES=[
+  '"Discipline is choosing between what you want now and what you want most."',
+  '"The only bad workout is the one that didn\'t happen."',
+  '"Small daily improvements lead to stunning results."',
+  '"Push yourself — no one else is going to do it for you."',
+  '"Success is the sum of small efforts, repeated day in and day out."',
+  '"It never gets easier, you just get stronger."',
+  '"Wake up with determination. Go to bed with satisfaction."',
+  '"You didn\'t come this far to only come this far."',
+  '"Do something today that your future self will thank you for."',
+  '"Hard work beats talent when talent doesn\'t work hard."',
+  '"Your only competition is who you were yesterday."',
+  '"Strength doesn\'t come from what you can do — it comes from overcoming what you thought you couldn\'t."',
+];
+
+const DEFAULT_TASKS=[
+  {id:'t1',name:'Strength training',desc:'30 min · weights, resistance or bodyweight',done:false},
+  {id:'t2',name:'10,000 steps',desc:'Walk, run or stay active throughout the day',done:false},
+  {id:'t3',name:'Drink 2 litres of water',desc:'At least 8 glasses of water today',done:false},
+  {id:'t4',name:'Read 10 pages',desc:'Non-fiction or personal development',done:false},
+  {id:'t5',name:'Follow your diet',desc:'No cheat meals, no alcohol',done:false},
+  {id:'t6',name:'Take a progress photo',desc:'Document your transformation',done:false},
+];
+
+let state={day:1,tasks:JSON.parse(JSON.stringify(DEFAULT_TASKS)),history:[],food:{},quoteIdx:0};
+let photos=[],activePhotoIdx=0,quoteTimer;
+
+function save(){try{localStorage.setItem('75hard-v2',JSON.stringify(state));}catch(e){}}
+function savePhotos(){try{localStorage.setItem('75hard-v2-photos',JSON.stringify(photos.slice(0,20).map(p=>({src:p.src,date:p.date}))));}catch(e){}}
+function load(){
+  try{const s=localStorage.getItem('75hard-v2');if(s)state={...state,...JSON.parse(s)};if(!state.tasks||!state.tasks.length)state.tasks=JSON.parse(JSON.stringify(DEFAULT_TASKS));}catch(e){}
+  try{const p=localStorage.getItem('75hard-v2-photos');if(p)photos=JSON.parse(p);}catch(e){}
+}
+
+function showScreen(name,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='tasks')renderTasks();
+  if(name==='food')loadFood();
+  if(name==='progress')renderProgress();
+}
+
+// HOME
+function renderHome(){
+  const day=state.day,pct=Math.max(1,Math.round((day/75)*100));
+  const done=state.tasks.filter(t=>t.done).length;
+  document.getElementById('homeDateSub').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('heroDayNum').textContent=day;
+  document.getElementById('progDay').textContent=day;
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('ps-done').textContent=done+'/'+state.tasks.length;
+  document.getElementById('ps-streak').textContent=state.history.length;
+  document.getElementById('ps-left').textContent=75-day;
+  renderThumbStrip();
+  if(photos.length>0)showPhoto(activePhotoIdx);
+  clearInterval(quoteTimer);
+  document.getElementById('quoteText').textContent=QUOTES[state.quoteIdx%QUOTES.length];
+  quoteTimer=setInterval(()=>{state.quoteIdx=(state.quoteIdx+1)%QUOTES.length;document.getElementById('quoteText').textContent=QUOTES[state.quoteIdx%QUOTES.length];if(photos.length>0)document.getElementById('heroQuote').textContent=QUOTES[state.quoteIdx%QUOTES.length];save();},6000);
+}
+function nextQuote(){state.quoteIdx=(state.quoteIdx+1)%QUOTES.length;document.getElementById('quoteText').textContent=QUOTES[state.quoteIdx%QUOTES.length];if(photos.length>0)document.getElementById('heroQuote').textContent=QUOTES[state.quoteIdx%QUOTES.length];save();}
+
+// PHOTOS
+function triggerUpload(){document.getElementById('fileInput').click();}
+function heroTap(){if(photos.length===0)triggerUpload();}
+function handleUpload(input){
+  const file=input.files[0];if(!file)return;
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const c=document.createElement('canvas');const sc=Math.min(1,800/img.width);
+    c.width=img.width*sc;c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const src=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(url);
+    const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    photos.unshift({src,date});activePhotoIdx=0;
+    savePhotos();renderHome();showToast('Photo added');
+  };img.src=url;input.value='';
+}
+function showPhoto(idx){
+  activePhotoIdx=idx;const p=photos[idx];
+  const bg=document.getElementById('heroBg');bg.src=p.src;bg.style.display='block';
+  document.getElementById('heroGrad').style.display='block';
+  document.getElementById('heroEmpty').style.display='none';
+  document.getElementById('heroBottom').style.display='block';
+  document.getElementById('heroDate').textContent=p.date;
+  document.getElementById('heroQuote').textContent=QUOTES[state.quoteIdx%QUOTES.length];
+  document.querySelectorAll('.thumb').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+function renderThumbStrip(){
+  const strip=document.getElementById('thumbStrip');strip.innerHTML='<div class="thumb-add" onclick="triggerUpload()">+</div>';
+  photos.forEach((p,i)=>{const img=document.createElement('img');img.src=p.src;img.className='thumb'+(i===activePhotoIdx?' active':'');img.onclick=()=>showPhoto(i);strip.appendChild(img);});
+}
+
+// TASKS
+function renderTasks(){
+  const done=state.tasks.filter(t=>t.done).length;
+  document.getElementById('tasksSub').textContent=`Day ${state.day} · ${done} of ${state.tasks.length} completed`;
+  const list=document.getElementById('taskList');list.innerHTML='';
+  state.tasks.forEach(t=>{
+    const el=document.createElement('div');el.className='task-item'+(t.done?' done':'');
+    el.innerHTML=`<div class="task-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="task-info"><div class="task-name">${t.name}</div><div class="task-desc">${t.desc||''}</div></div><div class="task-del" onclick="delTask('${t.id}',event)">×</div>`;
+    el.addEventListener('click',e=>{if(!e.target.closest('.task-del'))toggleTask(t.id);});
+    list.appendChild(el);
+  });
+}
+function toggleTask(id){const t=state.tasks.find(t=>t.id===id);if(t){t.done=!t.done;save();renderTasks();renderHome();}}
+function delTask(id,e){e.stopPropagation();state.tasks=state.tasks.filter(t=>t.id!==id);save();renderTasks();}
+function addTask(){
+  const input=document.getElementById('newTaskInput'),name=input.value.trim();if(!name)return;
+  state.tasks.push({id:'t'+Date.now(),name,desc:'',done:false});
+  input.value='';save();renderTasks();
+}
+function saveDay(){
+  const done=state.tasks.filter(t=>t.done).length;
+  const entry={day:state.day,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'}),done,total:state.tasks.length,photo:photos[0]?.src||null};
+  const idx=state.history.findIndex(h=>h.day===state.day);
+  if(idx>=0)state.history[idx]=entry;else state.history.push(entry);
+  if(done===state.tasks.length&&done>0){
+    state.day=Math.min(state.day+1,75);
+    state.tasks=state.tasks.map(t=>({...t,done:false}));
+    showToast(`Day ${state.day-1} complete!`);
+  }else{showToast('Progress saved');}
+  save();renderTasks();renderHome();
+}
+
+// FOOD
+function loadFood(){
+  const f=state.food||{};
+  ['breakfast','lunch','dinner','snacks','notes'].forEach(k=>{document.getElementById('f-'+k).value=f[k]||'';});
+}
+function saveFood(){
+  state.food={breakfast:document.getElementById('f-breakfast').value,lunch:document.getElementById('f-lunch').value,dinner:document.getElementById('f-dinner').value,snacks:document.getElementById('f-snacks').value,notes:document.getElementById('f-notes').value};
+  save();showToast('Food log saved');
+}
+
+// PROGRESS
+function renderProgress(){
+  const list=document.getElementById('historyList');list.innerHTML='';
+  document.getElementById('progSub').textContent=state.history.length?`${state.history.length} ${state.history.length===1?'day':'days'} completed`:'Your 75-day journey';
+  if(!state.history.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg></div><div class="empty-text">No days saved yet</div><div class="empty-sub">Complete your tasks and save your first day</div></div>`;
+    return;
+  }
+  [...state.history].reverse().forEach(h=>{
+    const pct=Math.round((h.done/h.total)*100);
+    const color=pct===100?'var(--acc-dark)':pct>=50?'var(--acc)':'var(--blush)';
+    const el=document.createElement('div');el.className='history-item';
+    let photoHtml=h.photo?`<img class="hist-photo" src="${h.photo}"/>`:'';
+    el.innerHTML=`<div class="hist-badge" style="background:${color}18;color:${color}">${h.day}</div><div class="hist-info"><div class="hist-date">${h.date}</div><div class="hist-tasks">${h.done}/${h.total} tasks · ${pct}%</div><div class="hist-bar"><div class="hist-fill" style="width:${pct}%;background:${color}"></div></div></div>${photoHtml}`;
+    list.appendChild(el);
+  });
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+document.getElementById('newTaskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+
+load();renderHome();renderTasks();
+</script>
+</body>
+</html>
